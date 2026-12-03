@@ -55,6 +55,11 @@
   .msg{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:18px}
   .ok{color:var(--accent);font-weight:600}
   .bad{color:var(--warn)}
+  .banner{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:14px;margin-bottom:14px;font-size:14.5px;line-height:1.45}
+  .banner b{display:block;font-size:16px;margin-bottom:4px}
+  .banner .btn{margin-top:10px;background:#1a73e8}
+  .banner small{display:block;margin-top:8px;color:var(--ink)}
+  #hint{white-space:pre-line}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
   .sheet{background:var(--card);width:100%;max-width:600px;height:90vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column}
   .sheet header{padding:12px 14px 8px;border-bottom:1px solid var(--line)}
@@ -77,6 +82,13 @@
 <div class="wrap">
   <h1>Laporan Insiden Maker</h1>
   <p class="sub">Isi laporan kerja pembaikan (corrective), lampirkan gambar tapak, dan hantar ke group WhatsApp.</p>
+
+  <div class="banner" id="ibBanner" hidden>
+    <b id="ibTitle">Buka link ini dalam Chrome</b>
+    <span id="ibText">Anda sedang buka link dalam WhatsApp. Dari sini gambar tidak boleh dihantar. Buka dalam Chrome dahulu sebelum isi borang.</span>
+    <a class="btn" id="openChrome" href="#">Buka dalam Chrome</a>
+    <small>Jika butang tidak jalan: tekan ⋮ (titik tiga) di atas kanan, pilih <b style="display:inline;font-size:inherit">Open in Chrome</b> / <b style="display:inline;font-size:inherit">Buka dalam penyemak imbas</b>.</small>
+  </div>
 
   <div class="card">
     <h2>Lokasi</h2>
@@ -295,9 +307,22 @@ function update(){
 /* ---------- photos ---------- */
 $('addPic').onclick=()=>$('pics').click();
 $('pics').onchange=()=>{
-  [...$('pics').files].forEach(f=>pics.push({file:f,url:URL.createObjectURL(f)}));
+  [...$('pics').files].forEach(f=>{const p={file:f,url:URL.createObjectURL(f),ready:false};pics.push(p);prep(p);});
   $('pics').value='';drawPics();update();
 };
+/* shrink each photo to a JPEG (max 1600px) so sharing works and is fast */
+let picSeq=0;
+async function prep(p){
+  try{
+    const bmp=await createImageBitmap(p.file);
+    const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+    p.share=b?new File([b],'gambar_'+Date.now()+'_'+(++picSeq)+'.jpg',{type:'image/jpeg'}):p.file;
+  }catch(e){p.share=p.file;}
+  p.ready=true;update();
+}
 function drawPics(){
   $('thumbs').replaceChildren(...pics.map((p,i)=>el('div',{},el('img',{src:p.url,alt:'Gambar '+(i+1)}),
     el('button',{type:'button','aria-label':'Buang gambar',text:'×',onclick:()=>{URL.revokeObjectURL(p.url);pics.splice(i,1);drawPics();update();}}))));
@@ -317,19 +342,42 @@ $('copy').onclick=async()=>{
   say(ok?'Disalin. Buka group WhatsApp dan paste.':'Tidak dapat salin. Tekan lama pada mesej di atas, kemudian pilih Copy.',ok?'ok':'bad');
 };
 $('wa').onclick=()=>{if($('wa').getAttribute('aria-disabled')!=='true')copyText($('out').value);};
-$('share').onclick=async()=>{
+function manual(e){
+  say('Gambar tidak dapat dihantar terus'+(e&&e.name?' ('+e.name+')':'')+'. Buat cara manual:\n1. Teks laporan sudah disalin.\n2. Buka group WhatsApp, tekan ikon klip kertas → Galeri, pilih gambar.\n3. Di ruang caption, tekan lama → Paste.\n4. Tekan Hantar.','bad');
+}
+$('share').onclick=()=>{
   const text=$('out').value;
-  await copyText(text);
-  const files=pics.map(p=>p.file);
-  const data=files.length?{files,text}:{text};
-  const fallback=()=>say(files.length?'Teks sudah disalin. Tekan "Buka WhatsApp" di bawah, pilih group, kemudian lampirkan gambar dari galeri.':'Teks sudah disalin. Tekan "Buka WhatsApp" di bawah dan pilih group.','ok');
-  let can=false;try{can=!!navigator.share&&(!files.length||(navigator.canShare&&navigator.canShare({files})));}catch(e){}
-  if(can){
-    try{await navigator.share(data);
-      say('Pilih group WhatsApp. Jika teks laporan tiada pada gambar, tekan lama dalam chat dan Paste (teks sudah disalin).','ok');
-    }catch(e){if(!e||e.name!=='AbortError')fallback();}
-  }else fallback();
+  if(pics.some(p=>!p.ready)){say('Sedang sediakan gambar. Tunggu 2 saat dan tekan sekali lagi.','bad');return;}
+  const files=pics.map(p=>p.share||p.file);
+  copyText(text);/* not awaited: keeps the tap valid for sharing */
+  let can=false;try{can=!!navigator.share&&(!files.length||(!!navigator.canShare&&navigator.canShare({files})));}catch(e){}
+  if(!can){
+    if(!files.length){window.location.href='https://wa.me/?text='+encodeURIComponent(text);return;}
+    manual();return;
+  }
+  navigator.share(files.length?{files,text}:{text}).then(()=>{
+    say('Siap. Jika teks laporan tiada pada gambar, tekan lama di ruang caption → Paste (teks sudah disalin).','ok');
+  }).catch(e=>{if(e&&e.name==='AbortError')return;manual(e);});
 };
+
+/* ---------- in-app browser check (WhatsApp, Facebook etc. cannot share photos) ---------- */
+(function(){
+  const ua=navigator.userAgent||'';
+  const android=/Android/i.test(ua);
+  const inApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(ua);
+  let files=false;
+  try{files=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.jpg',{type:'image/jpeg'})]});}catch(e){}
+  if(!inApp&&files)return;
+  $('ibBanner').hidden=false;
+  if(!inApp){
+    $('ibTitle').textContent='Browser ini tidak boleh hantar gambar terus';
+    $('ibText').textContent=android?'Sila buka link ini dalam Google Chrome.':'Sila buka link ini dalam Chrome atau Safari.';
+  }
+  const ob=$('openChrome');
+  if(android){ob.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';}
+  else{ob.href=location.href;ob.target='_blank';ob.rel='noopener';ob.textContent='Buka dalam browser';}
+})();
+
 $('reset').onclick=()=>{
   if(!confirmReset())return;
   const keep={src:st.src,srcOther:st.srcOther};
