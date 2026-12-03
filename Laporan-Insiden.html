@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Insiden Maker</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mute:#667085;--line:#d8dee8;--accent:#0f6b5c;--accent2:#e8f4f1;--wa:#1faa59;--warn:#b54708;--warnbg:#fef0e0}
+  @media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1a2029;--ink:#e8ecf2;--mute:#9aa6b6;--line:#2b3441;--accent:#4fc3ad;--accent2:#173530;--wa:#2fbf6b;--warn:#f5b46b;--warnbg:#3a2a14}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 50px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;overflow:hidden}
+  .card h2{font-size:14px;margin:0 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+  .card h2 .n{background:var(--accent);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;letter-spacing:0}
+  label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+  input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+  input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:48px;text-align:left}
+  button,.btn{display:block;width:100%;text-align:center;text-decoration:none;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .btn.wa,button.wa{background:var(--wa);margin-top:8px}
+  .btn[aria-disabled=true],button:disabled{opacity:.45;pointer-events:none}
+  button.done{background:var(--wa)}
+  .pick{background:var(--bg);color:var(--ink);border:1px solid var(--line);text-align:left;font-weight:500;padding:12px;min-height:48px}
+  .pick.empty{color:var(--mute)}
+  .pick b{color:var(--accent)}
+  [hidden]{display:none!important}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{width:auto;display:inline-block;padding:8px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;line-height:1.25;text-align:left}
+  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip.tab.on{background:var(--accent);color:#fff}
+  .chip.more{background:transparent;color:var(--accent);border-style:dashed;font-weight:600}
+  .sel{margin:0 0 10px;padding:0;list-style:none}
+  .sel li{display:grid;grid-template-columns:26px 1fr 40px;gap:6px;align-items:center;background:var(--accent2);border-radius:8px;padding:6px 6px 6px 10px;margin-bottom:6px;font-size:15px}
+  .sel li .no{color:var(--accent);font-weight:700}
+  .sel li button{padding:0;height:34px;background:transparent;color:var(--mute);border:1px solid var(--line);font-size:18px;border-radius:8px}
+  .other{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+  .other button{width:auto;padding:10px 14px}
+  .hint{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+  .status{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .status button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:12px 8px;font-size:14px}
+  .status button.on.ok{background:var(--wa);border-color:var(--wa);color:#fff}
+  .status button.on.no{background:var(--warn);border-color:var(--warn);color:#fff}
+  .status button.full{grid-column:1/-1}
+  .refbox{background:var(--warnbg);border-radius:8px;padding:10px;margin:10px 0}
+  .refbox label{margin-top:0;color:var(--warn);font-weight:600}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+  .thumbs div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
+  .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumbs button{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:0;border-radius:999px;background:rgba(0,0,0,.6);font-size:15px;line-height:26px}
+  .checklist{font-size:13.5px;color:var(--mute);margin:0 0 10px;padding-left:20px}
+  textarea.out{min-height:300px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+  .msg{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:18px}
+  .ok{color:var(--accent);font-weight:600}
+  .bad{color:var(--warn)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet{background:var(--card);width:100%;max-width:600px;height:90vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column}
+  .sheet header{padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+  .sheet header .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .sheet header .top b{font-size:16px}
+  .sheet header .top button{width:auto;padding:8px 14px}
+  .sheet .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .sheet .tabs .chip{padding:6px 10px;font-size:13px}
+  .sheet .body{overflow:auto;padding:4px 14px;flex:1}
+  .sheet footer{padding:10px 14px;border-top:1px solid var(--line)}
+  .sheet footer .r{display:grid;grid-template-columns:1fr auto;gap:8px}
+  .sheet footer button{width:auto;padding:12px 16px}
+  .item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:11px 2px;border-radius:0;font-weight:500;font-size:15px}
+  .item small{color:var(--mute);white-space:nowrap;font-weight:400}
+  .item .id{color:var(--accent);font-weight:700;margin-right:6px}
+  .note{color:var(--mute);font-size:13px;padding:10px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Laporan Insiden Maker</h1>
+  <p class="sub">Isi laporan kerja pembaikan (corrective), lampirkan gambar tapak, dan hantar ke group WhatsApp.</p>
+
+  <div class="card">
+    <h2>Lokasi</h2>
+    <button class="pick empty" id="siteBtn" type="button">Tekan untuk pilih Kod ID (Zon A / B / C)</button>
+    <div id="siteFields" hidden>
+      <label for="kod">Kod ID</label>
+      <input id="kod" autocomplete="off">
+      <label for="lok">Lokasi (boleh ubah)</label>
+      <textarea id="lok" rows="2"></textarea>
+    </div>
+    <label for="dt">Tarikh</label>
+    <input id="dt" type="date">
+    <label>Sumber aduan</label>
+    <div class="chips" id="srcChips"></div>
+    <input id="srcOther" placeholder="Taip sumber lain" hidden style="margin-top:8px" autocomplete="off">
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="card">
+    <h2>Catatan <span class="n" id="n_cat" hidden></span></h2>
+    <label style="margin-top:0">Status selepas kerja</label>
+    <div class="status" id="statusBtns"></div>
+    <div data-sec="cat"></div>
+    <div class="refbox">
+      <label for="tnbNo">No. Report TNB (jika ada)</label>
+      <input id="tnbNo" placeholder="cth: J2611U198462" autocomplete="off" autocapitalize="characters">
+      <label for="polNo" style="margin-top:10px">No. Report Polis (jika ada)</label>
+      <input id="polNo" placeholder="cth: JB/012345/26" autocomplete="off" autocapitalize="characters">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Gambar bukti <span class="n" id="n_pic" hidden></span></h2>
+    <p class="hint" style="margin:0 0 6px">Ambil sekurang-kurangnya:</p>
+    <ol class="checklist">
+      <li>Papan tanda aduan (Kod ID nampak)</li>
+      <li>Pandangan persimpangan / lampu isyarat</li>
+      <li>Kabinet controller (sebelum)</li>
+      <li>Kerosakan yang dijumpai</li>
+      <li>Selepas dibaiki / lampu berfungsi</li>
+    </ol>
+    <input type="file" id="pics" accept="image/*" multiple hidden>
+    <button class="ghost" id="addPic" type="button">+ Tambah gambar</button>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint">Gambar tidak dimuat naik ke mana-mana. Ia hanya dihantar bersama laporan bila anda tekan Hantar.</p>
+  </div>
+
+  <div class="card">
+    <h2>Mesej</h2>
+    <textarea class="out" id="out" readonly></textarea>
+    <p class="msg" id="hint"></p>
+    <button class="wa" id="share" type="button">Hantar laporan + gambar ke WhatsApp</button>
+    <button class="ghost" id="copy" type="button" style="margin-top:8px">Salin mesej sahaja</button>
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" style="background:transparent;color:var(--wa);border:1px solid var(--wa)">Buka WhatsApp (teks sahaja)</a>
+    <button class="ghost" id="reset" type="button" style="margin-top:8px">Laporan baru</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet">
+    <header>
+      <div class="top"><b id="mTitle"></b><button type="button" id="mDone">Tutup</button></div>
+      <input id="mSearch" type="search" placeholder="Cari kod atau nama jalan" autocomplete="off">
+      <div class="tabs" id="mTabs"></div>
+    </header>
+    <div class="body" id="mBody"></div>
+    <footer>
+      <div class="r"><input id="mManual" autocomplete="off"><button type="button" id="mManualBtn" class="ghost"></button></div>
+    </footer>
+  </div>
+</div>
+
+<script>
+const SITES=[["A","A7","Persimpangan Jalan Ungku Puan / Jalan Trus","P","MBJB"],["A","A9","Persimpangan Jalan Tun Dr Ismail / Jalan Ayer Molek / Jalan Ibrahim","P","MBJB"],["A","A11","Persimpangan Jalan Dato Onn / Jalan Belukar / Jalan Ayer Molek","P","MBJB"],["A","A13","Persimpangan Jalan Ayer Molek / Jalan Yahya Awal / Jalan Seri Lalang / Gertak Merah","P","MBJB"],["A","A17","Persimpangan Jalan Yusof Taha / Jalan Yahya Awal / Lingkaran Dalam","P","MBJB"],["A","A20","Persimpangan Jalan Yahya Awal / Jalan Tasek Utara / Jalan Ulu Air Molek","P","MBJB"],["A","A27","Persimpangan Jalan Tun Abdul Razak / Jalan Kebun Teh","P","MBJB"],["A","A28","Persimpangan Jalan Tun Abdul Razak / Jalan Lingkaran Dalam","P","MBJB"],["A","A29","Persimpangan Lebuhraya Tebrau / Jalan Lingkaran Dalam","P","MBJB"],["A","A30","Persimpangan Jalan Dato Sulaiman / Jalan Abad","P","MBJB"],["A","A32","Persimpangan Jalan Dato Sulaiman / Jalan Seladang","P","MBJB"],["A","A33","Persimpangan Jalan Dato Sulaiman / Jalan Dato Abdullah Tahir","P","MBJB"],["A","A34","Persimpangan Jalan Abad / Jalan Dato Jaafar / Jalan Kebun Teh","P","MBJB"],["A","A35","Persimpangan Jalan Kebun Teh / Jalan Beringin","P","MBJB"],["A","A38","Persimpangan Jalan Murni 8 / Jalan Suria Utama","P","MBJB"],["A","A40","Persimpangan Jalan Stulang Baharu / Jalan Rahmat","P","MBJB"],["A","A41","Persimpangan Jalan Merdeka / Jalan Masjid / Jalan Rahmat / Lorong Berlian","P","MBJB"],["A","A45","Jalan Raja Udang / Pers. Larkin Perdana / Dato Md Said Sulaiman","P","MBJB"],["A","A46","Persimpangan Jalan Larkin Perdana 2/ Jalan Susur Larkin Perdana 3","P","MBJB"],["A","A47","Persimpangan Jalan Dato Jaafar / Jalan Saksama / Jalan Tawakal","P","MBJB"],["A","A48","Persimpangan Jalan Dato Jaafar / Jalan Serantau","P","MBJB"],["A","A50","Persimpangan Jalan Larkin / Sekolah Kebangsaan Larkin 1","P","MBJB"],["A","A53","Persimpangan Jalan Garuda / Jalan Murai Gajah / Jalan Garuda 3","P","MBJB"],["A","A54","Persimpangan Jalan Garuda / Jalan Garuda 2","P","MBJB"],["A","A55","Persimpangan Jalan Langkasuka / Dato Md Said Sulaiman","P","MBJB"],["A","A56","Persimpangan Jalan Langkasuka / Jalan Cenderawasih","P","MBJB"],["A","A59","Persimpangan Jalan Datin Halimah / Jalan Kenyalang","P","MBJB"],["A","A60","Persimpangan Jalan Datin Halimah / Jalan Cenderawasih","P","MBJB"],["A","A62","Persimpangan Jalan Datin Halimah / Jalan Taruka","P","MBJB"],["A","A63","Persimpangan Jalan Tampoi / Jalan Datin Halimah (Bawah Pers. Bertingkat)","P","MBJB"],["A","A64","Persimpangan Jalan Tampoi / Jalan Hasil","P","MBJB"],["A","A65","Persimpangan Jalan Tampoi / Jalan Bayu / Jalan Ungku Mohsin","P","MBJB"],["A","A66","Persimpangan Jalan Tampoi / Jalan Riang Utama","P","MBJB"],["A","A67","Persimpangan Jalan Tampoi / Jalan Dewani","P","MBJB"],["A","A68","Persimpangan Jalan Tampoi / Jalan Sekolah","P","MBJB"],["A","A69","Persimpangan Persisiran Sri Purnama / Jalan Kangkar Tebrau / Jalan Sri Purnama 6","P","MBJB"],["A","A70","Persimpangan Jalan Kempas Baru / Pasir Gudang Highway","P","MBJB"],["A","A71","Persimpangan Jalan Persiaran Kempas Baru / Jalan Dataran Utama","P","MBJB"],["A","A72","Persimpangan Jalan Kempas Lama / Jalan Selatan 7","P","MBJB"],["A","A73","Persimpangan Jalan Kempas Lama / Jalan Selatan 6 / Persiaran Bukit Kempas","P","MBJB"],["A","A74","Persimpangan Persiaran Bukit Kempas / Persiaran Selasih / Jalan Persiaran Teratai","P","MBJB"],["A","A76","Persimpangan Jalan Teratai / Jalan Persiaran Teratai / Jalan Persiaran Tanjung","P","MBJB"],["A","A78","Persimpangan Jalan Persiaran Tanjung / Persiaran Selasih (Amart)","P","MBJB"],["A","A82","Persimpangan Jalan Persiaran Tanjung / Jalan Besar / Jalan Persiaran Permai","P","MBJB"],["A","A86","Persimpangan Jalan Ledang / Jalan Besar","P","MBJB"],["A","A88","Persimpangan Jalan Tampoi / Jalan Sri Bahagia 10","P","MBJB"],["A","A89","Persimpangan Jalan Tampoi / Jalan Damansara Aliff","P","MBJB"],["A","A90","Persimpangan Jalan Tampoi / Jalan Tahana","P","MBJB"],["A","A92","Persimpangan Jalan Tampoi / Jalan Persiaran Tanjung","P","MBJB"],["A","A94","Persimpangan Jalan Tampoi / Jalan Padi Emas (Hadapan LHDN)","P","MBJB"],["A","A95","Persimpangan Jalan Tampoi / Skudai Highway (Hadapan Angsana)","P","MBJB"],["A","A96","Persimpangan Jalan Skudai Lama / Persiaran Danga Pertama","P","MBJB"],["A","A97","Persimpangan Jalan Segenting / Jalan Mewah Ria 2 / Jalan Besar","P","MBJB"],["A","A98","Persimpangan Jalan Skudai Kanan / Jalan Padi Malinja / Jalan Padi Mahsuri","P","MBJB"],["A","A99","Persimpangan Jalan Padi Emas 1 / Jalan Padi Emas","P","MBJB"],["A","A100","Persimpangan Jalan Padi Mahsuri / Jalan Padi Ria","P","MBJB"],["A","A102","Persimpangan Jalan Padi Mahsuri / Jalan Padi","P","MBJB"],["A","A103","Persimpangan Jalan Padi / Jalan Sekoi / Jalan Barli 1","P","MBJB"],["A","A106","Persimpangan Jalan Padi Murni / Jalan Padi Mahsuri","P","MBJB"],["A","A107","Persimpangan Jalan Padi Makmur / Jalan Suria Muafakat Utama","P","MBJB"],["A","A108","Persimpangan Jalan Tun Abdul Razak (Susur 6) / Jalan Tun Abdul Razak ( Susur 7)","P","MBJB"],["A","A112","Persimpangan Skduai Highway / Tropicana","P","MBJB"],["A","A113","Persimpangan Jalan Ismail Sultan / Jalan Danga 2 (Country Garden)","P","MBJB"],["A","A115","Persimpangan Jalan Sungai Chat / Jalan Mahmoodiah / Jalan Lingkaran Dalam (Thistle)","P","MBJB"],["A","A116","Persimpangan Jalan Sungai Chat / Jalan Thompson","P","MBJB"],["A","A122","Persimpangan Lebuhraya Tebrau / Jalan Kuning / Jalan Harimau","P","MBJB"],["A","A123","Persimpangan Lebuhraya Tebrau / Jalan Serampang","P","MBJB"],["A","A124","Persimpangan Lebuhraya Tebrau / Jalan Dato Sulaiman / Jalan Keris","P","MBJB"],["A","A125","Persimpangan Lebuhraya Tebrau / Jalan Sutera","P","MBJB"],["A","A126","Persimpangan Lebuhraya Tebrau / Jalan Bakar Batu","P","MBJB"],["A","A127","Persimpangan Lebuhraya Tebrau / Jalan Kebun Teh","P","MBJB"],["A","A128","Persimpangan Lebuhraya Tebrau / Jalan Suria Utama / Jalan Bunga Ros","P","MBJB"],["A","A129","Persimpangan Lebuhraya Tebrau / Jalan Utama / Jalan Rebung","P","MBJB"],["A","A142","Persimpangan Jalan Tun Abdul Razak (Susur 5) / Jalan Sentosa","P","MBJB"],["A","A143","Persimpangan Persiaran Bukit Kempas / Jalan Bukit Kempas Utama","P","MBJB"],["A","A144","Persimpangan Persiaran Bukit Kempas / Jalan Bukit Kempas 1/5","P","MBJB"],["A","A145","Persimpangan Persiaran Bukit Kempas / Jalan Desa Kempas 1","P","MBJB"],["A","A146","Jalan Danga Sutera","P","MBJB"],["A","A1","LINTASAN PEJALAN KAKI JALAN IBRAHIM","L","MBJB"],["A","A6","L.P.K JALAN TRUS (HADAPAN KOTARAYA)","L","MBJB"],["A","A14","L.P.K JALAN YAHYA AWAL (SEK CONVENT)","L","MBJB"],["A","A18","L.P.K JLN YAHYA AWAL (SEK RENDAH PEREMPUAN)","L","MBJB"],["A","A31","L.P.K JALAN DATO DATO SULAIMAN (HOLIDAY PLAZA)","L","MBJB"],["A","A37","L.P.K JALAN KURNIAWAN KG. KURNIA","L","MBJB"],["A","A42","L.P.K HADAPAN SEK AGAMA KG MELAYU","L","MBJB"],["A","A61","L.P.K JALAN DATIN HALIMAH / JALAN KENYALANG","L","MBJB"],["A","A80","L.P.K SEK KEB S.E.D.C","L","MBJB"],["A","A84","L.P.K SK TAMAN SERI MELATI","L","MBJB"],["A","A87","L.P.K HADAPAN KLINIK KESIHATAN KEMPAS","L","MBJB"],["A","A101","L.P.K SEK AGAMA BBU","L","MBJB"],["A","A104","L.P.K BERHAMPIRAN S.M BBU","L","MBJB"],["A","A105","L.P.K JALAN PADI MAHSURI (S.K BBU)","L","MBJB"],["A","A114","L.P.K LINGKARAN DALAM (SEBELAH H.S.A)","L","MBJB"],["A","A117","L.P.K JALAN KOLAM AYER","L","MBJB"],["A","A121","L.P.K JALAN ABDUL RAHMAN ANDAK (S.M.K. PEREMPUAN SULTAN IBRAHIM)","L","MBJB"],["A","A134","L.P.K JALAN WONG AH FOOK / SIU NAM","L","MBJB"],["A","A138","L.P.K JALAN WONG AH FOOK (KOMTAR)","L","MBJB"],["A","A139","L.P.K JALAN ISMAIL SULTAN","L","MBJB"],["A","A3","LINTASAN PEJALAN KAKI JALAN GEREJA","L","MBJB"],["A","A4","L.P.K JALAN NGEE HENG (HADAPAN LANDMARK)","L","MBJB"],["A","A5","L.P.K JALAN TRUS (BERHAMPIRAN PERSADA)","L","MBJB"],["A","A8","L.P.K JALAN ABDULLAH IBRAHIM (HADAPAN PERSADA)","L","MBJB"],["A","A10","L.P.K JALAN DATO ONN (HADAPAN MBJB)","L","MBJB"],["A","A12","L.P.K JALAN KHALID ABDULLAH (SK. AYER MOLEK)","L","MBJB"],["A","A16","LINTASAN PEJALAN KAKI JALAN YAHYA AWAL (SEK.AGAMA)","L","MBJB"],["A","A19","LINTASAN PEJALAN KAKI JALAN YAHYA AWAL (SEK.RENDAH TAMIL)","L","MBJB"],["A","A21","L.P.K TASEK UTARA (SEK. MEN SULTAN ISMAIL)","L","MBJB"],["A","A24","LINTASAN JALAN TUN ABDUL RAZAK (BALAI BOMBA LARKIN)","L","MBJB"],["A","A36","LINTASAN PEJALAN KAKI JALAN KEBUN THE (SEK.REN. FOONG YEW 1)","L","MBJB"],["A","A39","L.P.K JALAN SURIA UTAMA (GIANT)","L","MBJB"],["A","A51","LINTASAN PEJALAN KAKI SEK. KEB. TANJUNG PUTERI","L","MBJB"],["A","A52","L.P.K HADAPAN SEK . AGAMA DATO ONN JAAFAR","L","MBJB"],["A","A57","L.P.K HADAPAN MASJID LARKIN","L","MBJB"],["A","A58","LINTASAN PEJALAN KAKI JALAN CENDERAWASIH","L","MBJB"],["A","A79","L.P.K SEK. KEB. PERUMAHAN TAMPOI","L","MBJB"],["A","A81","L.P.K HADAPAN SEK. KEB TAMAN CEMPAKA","L","MBJB"],["A","A83","L.P.K SEK AGAMA TAMAN MELATI","L","MBJB"],["A","A85","L.P.K JALAN ANGGERIK (SRI RAHMAT)","L","MBJB"],["A","A109","L.P.K HADAPAN SEK. KEB TASEK UTARA","L","MBJB"],["A","A118","L.P.K JALAN ABDUL RAHMAN ANDAK (S.K.ST.JOSEPH)","L","MBJB"],["A","A119","LINTASAN PEJALAN KAKI JALAN ABDUL RAHMAN ANDAK (S.K. TEMENGGONG IBRAHIM)","L","MBJB"],["A","A120","L.P.K JALAN ABDUL RAHMAN ANDAK (S.K. PEREMPUAN SULTAN IBRAHIM)","L","MBJB"],["A","A130","L.P.K JALAN BUNGA (S.K MAJIDI BARU)","L","MBJB"],["A","A131","L.P.K JALAN ANTOI (SEK. AGAMA MAJIDI)","L","MBJB"],["A","A132","L.P.K MELOR SEK. AGAMA MAJIDI","L","MBJB"],["A","A133","L.P.K JALAN BUNGA CEMPAKA","L","MBJB"],["A","A135","L.P.K JALAN WONG AH FOOK SIU CHIN","L","MBJB"],["A","A136","L.P.K JALAN WONG AH FOOK / STATION","L","MBJB"],["A","A137","L.P.K JALAN WONG AH FOOK (PUBLIC BANK)","L","MBJB"],["A","A15","LAMPU AMARAN TEROWONG JALAN MARIAMAH","A","MBJB"],["A","A22","LAMPU AMARAN JALAN TUN ABDUL RAZAK (COURTZ)","A","MBJB"],["A","A23","LAMPU AMARAN JALAN TUN ABDUL RAZAK SUSUR 5","A","MBJB"],["A","A25","LAMPU AMARAN JALAN TUN ABDUL RAZAK","A","MBJB"],["A","A26","LAMPU AMARAN JALAN TUN ABDUL RAZAK SUSUR 4","A","MBJB"],["A","A43","LAMPU AMARAN S.K. MOHD KHIR JOHARI","A","MBJB"],["A","A49","LAMPU AMARAN JALAN DATO JAAFAR (BOMBA)","A","MBJB"],["A","A77","LAMPU AMARAN SEK. AGAMA TAMAN CEMPAKA","A","MBJB"],["A","A91","LAMPU AMARAN JALAN TAMPOI (KILANG BATERI)","A","MBJB"],["A","A93","LAMPU AMARAN S.R.J.K. (C) JALAN BETIK","A","MBJB"],["A","A110","LAMPU AMARAN JALAN TAR SUSUR 6/7","A","MBJB"],["A","A111","LAMPU AMARAN TUN ABDUL RAZAK HADAPAN RJCC","A","MBJB"],["A","A140","LAMPU AMARAN JALAN LINGKARAN DALAM","A","MBJB"],["A","A141","LAMPU AMARAN JALAN LANGKASUKA","A","MBJB"],["B","B2","Persimpangan Jalan Bukit Chagar / Jalan Tengku Azizah","P","MBJB"],["B","B3","Persimpangan Jalan Serampang / Jalan Sri Pelangi / Jalan Cokmar","P","MBJB"],["B","B4","Persimpangan Jalan Serampang / Jalan Kuning / Jalan Rentaka","P","MBJB"],["B","B5","Persimpangan Jalan Sri Pelangi / Jalan Kuning","P","MBJB"],["B","B6","Persimpangan Jalan Kuning / Jalan Biru","P","MBJB"],["B","B7","Persimpangan Jalan Keris / Jalan Tombak","P","MBJB"],["B","B17","Persimpangan Jalan Ibrahim Sultan / Jalan Stulang Laut","P","MBJB"],["B","B24","Persimpangan Jalan Bayu Puteri 2 / Pintu Masuk Botanika","P","MBJB"],["B","B27","Persimpangan Jalan Lingkaran Dalam / Pintu Masuk CIQ 1","P","MBJB"],["B","B28","Persimpangan Jalan Lingkaran Dalam / Pintu Masuk CIQ 2","P","MBJB"],["B","B30","Persimpangan Jalan Stulang Darat / Jalan Stulang Laut","P","MBJB"],["B","B31","Persimpangan Jalan Serampang / Jalan Pasir Pelangi","P","MBJB"],["B","B32","Persimpangan Jalan Pasir Pelangi / Pintu Masuk Padang Polo","P","MBJB"],["B","B33","Persimpangan Jalan Sultanah Aminah / Jalan Pasir Pelangi","P","MBJB"],["B","B34","Persimpangan Jalan Pasir Pelangi / Jalan Bakar Batu / Jalan Permas Jaya","P","MBJB"],["B","B35","Persimpangan Persiaran Southkey 1 / Jalan Bakar Batu","P","MBJB"],["B","B36","Persimpangan Jalan Bakar Batu / Southkey","P","MBJB"],["B","B37","Persimpangan Jalan Mutiara Emas Utama / Hospital Sultan Ismail","P","MBJB"],["B","B39","Persimpangan Jalan Mutiara Emas Utama / Jalan Mutiara Emas 3","P","MBJB"],["B","B40","Persimpangan Jalan Mutiara Emas Utama / Jalan Mutiara Emas 8","P","MBJB"],["B","B41","Persimpangan Jalan Mutiara Emas 8 / Pintu Masuk Midori Green","P","MBJB"],["B","B42","Persimpangan Jalan Mutiara Emas Puteh / Jalan Mutiara Emas 10 / Jalan Austin Perdana 2/1","P","MBJB"],["B","B43","Persimpangan Persiaran Jaya Putra /Jalan Setia 10","P","MBJB"],["B","B44","Persimpangan Jalan Setia 10 / Jalan Setia 12/5","P","MBJB"],["B","B46","Persimpangan Jalan Daya / Jalan Setia 2","P","MBJB"],["B","B47","Persimpangan Jalan Daya / Jalan Setia 1","P","MBJB"],["B","B48","Persimpangan Jalan Daya / Jalan Eco Cascadia 6 / Persiaran Eco Cascadia / Persiaran Jaya Putra 1","P","MBJB"],["B","B49","Persimpangan Jalan Daya / Jalan Nibong 17 / Jalan Pinang 51","P","MBJB"],["B","B50","Persimpangan Jalan Daya / Jalan Daya 2","P","MBJB"],["B","B51","Persimpangan Jalan Daya 2 / Jalan Nipah / Jalan Rumbia 39","P","MBJB"],["B","B52","Persimpangan Jalan Daya / Jalan Daya 1","P","MBJB"],["B","B53","Persimpangan Jalan Kangkar Tebrau / Apartment KSL","P","MBJB"],["B","B54","Persimpangan Jalan Kangkar Tebrau / Jalan Daya","P","MBJB"],["B","B55","Persimpangan Jalan Daya / Jalan Bertam 23","P","MBJB"],["B","B56","Persimpangan Jalan Bertam 23 / Jalan Kencana Emas 2 / Jalan Mutiara Emas Putih","P","MBJB"],["B","B57","Persimpangan Lebuhraya Pasir Gudang / Jalan Bertam 23","P","MBJB"],["B","B58","Persimpangan Jalan Mutiara Emas Putih / Jalan Tiong Emas","P","MBJB"],["B","B59","Persimpangan Jalan Mutiara Emas Putih / Jalan Mutiara Emas 7 / Jalan Mutiara Emas 6/6","P","MBJB"],["B","B68","Persimpangan Jalan Firma 2 / Jalan Firma 3 (Kilang Steelon)","P","MBJB"],["B","B69","Persimpangan Jalan Firma 2 / Jalan Firma 3 (Kilang Volvo)","P","MBJB"],["B","B70","Persimpangan Lebuhraya Pasir Gudang / Jalan Firma","P","MBJB"],["B","B72","Persimpangan Jalan Bukit Mutiara / Jalan Desa Mutiara 11 / Jalan Firma 3/1","P","MBJB"],["B","B73","Persimpangan Jalan Bukit Mutiara / Jalan Bukit Mutiara 2","P","MBJB"],["B","B74","Persimpangan Jalan Dato Onn Utama / Jalan Adda Height","P","MBJB"],["B","B75","Persimpangan Jalan Dato Onn Utama / Jalan Dato Onn 1","P","MBJB"],["B","B76","Persimpangan Jalan Dato Onn 1 / Jalan Dato Onn 2 / Jalan Adda Utama","P","MBJB"],["B","B77","Persimpangan Jalan Dato Onn 2 / Jalan Dato Onn 3","P","MBJB"],["B","B78","Persimpangan Jalan Dato Onn 2 / Jalan Dato Onn 4","P","MBJB"],["B","B79","Persimpangan Jalan Dato Onn Utama / Jalan Dato Onn 3","P","MBJB"],["B","B80","Persimpangan Jalan Adda Utama / Jalan Adda 1","P","MBJB"],["B","B81","Persimpangan Jalan Adda Utama / Jalan Adda 3","P","MBJB"],["B","B83","Persimpangan Jalan Kempas Baru / Jalan Setia Tropika Utama","P","MBJB"],["B","B84","Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika K.D.N","P","MBJB"],["B","B85","Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika 1/16","P","MBJB"],["B","B86","Persimpangan Jalan Setia Tropika 1/21 / Jalan Setia Tropika 1/16","P","MBJB"],["B","B87","Persimpangan Jalan Setia Tropika 1/21 / Jalan Setia Tropika 1/19","P","MBJB"],["B","B88","Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika","P","MBJB"],["B","B89","Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika 7","P","MBJB"],["B","B90","Persimpangan Jalan Kempas Interchange J1 (Kempas Baru / Kempas Lama","P","MBJB"],["B","B91","Persimpangan Jalan Kempas Utama 2 / Jalan Kempas Utama 2/5 / Jalan Kempas Utama 2/6","P","MBJB"],["B","B92","Persimpangan Jalan Kempas Lama / Persiaran Kempas Utama / Jalan Kempas Indah Perdana","P","MBJB"],["B","B93","Persimpangan Jalan Desa Palma Utama / Jalan Desa Palma 2","P","MBJB"],["B","B94","Persimpangan Jalan Pandan / Jalan Masai (Underpass)","P","MBJB"],["B","B95","Persimpangan Jalan Pandan / Lebuhraya Pasir Gudang","P","MBJB"],["B","B97","Persimpangan Jalan Permas Utara / Lebuhraya JB East Coast","P","MBJB"],["B","B98","Persimpangan Jalan Permas Utara / Jalan Permas 4","P","MBJB"],["B","B99","Persimpangan Jalan Permas Utara / Jalan Permas 7","P","MBJB"],["B","B100","Persimpangan Jalan Permas 9/3 / Jalan Permas 9/5","P","MBJB"],["B","B106","Persimpangan Jalan Kota / Lebuhraya JB East Coast","P","MBJB"],["B","B107","Persimpangan Jalan Kota / Jalan Mersawa 16 / Jalan Jelatang 27","P","MBJB"],["B","B108","Jalan Tanjung Senibong 1 / Persiaran Tanjung Senibong","P","MBJB"],["B","B111","Persimpangan Jalan Kempas / Jalan Jelatang 14","P","MBJB"],["B","B113","Persimpangan Jalan Kota / Jalan Penaga 12 / Jalan Cenderai","P","MBJB"],["B","B114","Persimpangan Jalan Kota / Jalan Pengga 1 / Jalan Bayan","P","MBJB"],["B","B116","Persimpangan Jalan Bayan / Jalan Bayan 31 / Jalan Bayan 17","P","MBJB"],["B","B117","Persimpangan Jalan Bayan / Jalan Cenderai 19 / Jalan Bayan 38","P","MBJB"],["B","B9","L.P.K JALAN SRI PELANGI (SEK. AGAMA TMN. PELANGI)","L","MBJB"],["B","B12","L.P.K JALAN MAJU (PLAZA PELANGI)","L","MBJB"],["B","B13","L.P.K JALAN BIRU","L","MBJB"],["B","B14","L.P.K JALAN SUTERA (THE STORE)","L","MBJB"],["B","B15","L.P.K JALAN SUTERA (S.K SRI TEBRAU)","L","MBJB"],["B","B18","L.P.K JALAN STULANG LAUT (SMJ (C)K FOON YEW)","L","MBJB"],["B","B19","L.P.K JALAN STULANG LAUT (FLAT STULANG LAUT)","L","MBJB"],["B","B20","L.P.K JALAN DEWASA (BAKAR BATU)","L","MBJB"],["B","B66","L.P.K JALAN KANGKAR TEBRAU (JALAN MAHSURI)","L","MBJB"],["B","B104","L.P.K JALAN PERMAS 7 (SEK. KEB. TMN. PERMAS JAYA 3)","L","MBJB"],["B","B115","L.P.K JALAN BAYAN (S.K. SERI KOTA PUTERI)","L","MBJB"],["B","B8","L.P.K JALAN KERAMBIT (S.R.A.B)","L","MBJB"],["B","B11","L.P.K JALAN KUNING","L","MBJB"],["B","B22","L.P.K JALAN SEKOLAH (BAKAR BATU)","L","MBJB"],["B","B23","L.P.K JALAN JAMBATAN (BAKAR BATU)","L","MBJB"],["B","B29","L.P.K JALAN YAHYA ALDATAR","L","MBJB"],["B","B38","L.P.K JALAN HARMONIUM 24 (HADAPAN HOSPITAL)","L","MBJB"],["B","B61","L.P.K JALAN SAGU 6 (SEK. KEB. TAMAN. DAYA)","L","MBJB"],["B","B62","L.P.K JALAN NIBONG 48, TMN DAYA (S.M.K TUN FATIMAH HASHIM)","L","MBJB"],["B","B63","L.P.K JALAN DAYA 2 (S.K TAMAN DAYA 2)","L","MBJB"],["B","B65","L.P.K JALAN SAGU 36 (S.K TAMAN DAYA 3)","L","MBJB"],["B","B64","L.P.K JALAN RUMBIA 39 (SEK AGAMA TAMAN DAYA)","L","MBJB"],["B","B67","L.P.K JALAN KANGKAR TEBRAU (KAMPUNG KANGKAR TEBRAU)","L","MBJB"],["B","B96","L.P.K JALAN PERMAS 12 (SEK. MEN. TMN PERMAS JAYA)","L","MBJB"],["B","B101","L.P.K JALAN PERMAS 1 (JAMBATAN SUNGAI)","L","MBJB"],["B","B102","L.P.K JALAN PERMAS 1 (SEK. KEB. PERMAS JAYA 1)","L","MBJB"],["B","B103","L.P.K JALAN PERMAS 3 SJK(T) PERMAS JAYA","L","MBJB"],["B","B105","L.P.K JALAN PERMAS 13 (SEK. KEB. PERMAS JAYA 5)","L","MBJB"],["B","B110","L.P.K JALAN BAYAN 45 (S.M.K. SERI KOTA PUTERI)","L","MBJB"],["B","B112","L.P.K JALAN KEMPAS (SEK. CHEE TONG)","L","MBJB"],["B","B118","L.P.K JALAN TEMBUSU 3","L","MBJB"],["B","B119","L.P.K JALAN KETAPANG","L","MBJB"],["B","B10","LAMPU AMARAN JALAN KUNING (PLAZA PELANGI)","A","MBJB"],["B","B21","LAMPU AMARAN JALAN PANTAI (BAKAR BATU)","A","MBJB"],["B","B45","LAMPU AMARAN JALAN MUTIARA EMAS PUTIH / JALAN AUSTIN PERDANA","A","MBJB"],["B","B60","LAMPU AMARAN JALAN BERTAM (HADAPAN JPJ)","A","MBJB"],["B","B71","LAMPU AMARAN JALAN BUKIT MUTIARA (KG. PAYA KENANGAN)","A","MBJB"],["B","B82","LAMPU AMARAN JALAN ADDA UTAMA","A","MBJB"],["B","B109","LAMPU AMARAN JALAN KEMPAS / JALAN KOTA","A","MBJB"],["B","B1","Persimpangan Jalan Storey / Jalan Bukit Chagar / Jalan Ungku Aziz / Lorong 2 (Pemaju)","P","MBJB"],["B","B16","Persimpangan Jalan Ibrahim Sultan / Jalan Lingkaran Dalam (Pemaju)","P","MBJB"],["B","B26","Jalan Ismail Sultan / Jalan Sultan Ibrahim (Pemaju)","P","MBJB"],["B","B25","Persimpangan Jalan Tanjung Puteri / Jalan Ibrahim / Jalan Jim Que (Pemaju)","P","MBJB"],["C","C3","Persimpangan Jalan Masai Lama / Jalan Rotan Lumpit","P","MBJB"],["C","C4","Persimpangan Jalan Masai Lama / Jalan Permas Utara","P","MBJB"],["C","C5","Persimpangan Jalan Masai Lama (Berhadapan Giant Plentong)","P","MBJB"],["C","C6","Persimpangan Jalan Johor Jaya/ Jalan Plentong","P","MBJB"],["C","C7","Persimpangan Jalan Johor Jaya / Jalan Keembong 22","P","MBJB"],["C","C8","Persimpangan Jalan Johor Jaya / Jalan Teratai 9","P","MBJB"],["C","C11","Persimpangan Jalan Johor Jaya / Jalan Dedap 10","P","MBJB"],["C","C12","Persimpangan Jalan Johor Jaya / Jalan Anggerik 31","P","MBJB"],["C","C13","Persimpangan Jalan Johor Jaya / Jalan Dedap 1","P","MBJB"],["C","C14","Persimpangan Jalan Dedap 1 / Jalan Dedap 4","P","MBJB"],["C","C15","Persimpangan Jalan Dedap 1 / Jalan Bakawali","P","MBJB"],["C","C16","Persimpangan Jalan Dedap 1 / Jalan Rosmerah Utama","P","MBJB"],["C","C17","Persimpangan Jalan Dedap 1 / Jalan Dedap 10","P","MBJB"],["C","C20","Persimpangan Jalan Masai Baru / Jalan Molek 1 / Jalan Rosmerah 1/1","P","MBJB"],["C","C21","Persimpangan Jalan Masai baru / Persiaran Molek Utama / Jalan Rosmerah Utama","P","MBJB"],["C","C22","Persimpangan Jalan Rosmerah / Jalan Rosmerah Besar","P","MBJB"],["C","C25","Persimpangan Persiaran Molek Utama / Jalan Persiaran Molek / Jalan Molek 1/11","P","MBJB"],["C","C26","Persimpangan Persiaran Molek Utama / Jalan Molek 1/33","P","MBJB"],["C","C27","Persimpangan Jalan Persiaran Molek / Jalan Molek 2 / Jalan Molek 2/36","P","MBJB"],["C","C28","Persimpangan Persiaran Bumi Hijau / Persiaran Ponderosa Utama / Persiaran Molek Utama","P","MBJB"],["C","C29","Persimpangan Jalan Ponderosa Utama / Ponderosa 2/6","P","MBJB"],["C","C30","Persimpangan Persiaran Bumi Hijau / Perumahan Molek RIA","P","MBJB"],["C","C31","Persimpangan Jalan Masai Baru / Jalan Rosmerah 4","P","MBJB"],["C","C34","Jalan Masai Baru / Jalan Masai Lama","P","MBJB"],["C","C35","Persimpangan Jalan Masai Lama / Susur Lebuhraya Pasir Gudang","P","MBJB"],["C","C36","Persimpangan Jalan Harmonium / Jalan Harmonium 23/5 / Persiaran Toppen","P","MBJB"],["C","C37","Persimpangan Beringkat Taman Johor Jaya / L. Raya Taman Desa Tebrau (Jusco)","P","MBJB"],["C","C38","Persimpangan Jalan Harmonium 24 / Jalan Desa Tebrau / Persiaran Desa Tebrau","P","MBJB"],["C","C41","Persimpangan Jalan Harmonium / Jalan Harmonium 8","P","MBJB"],["C","C42","Persimpangan Persiaran Pelangi Indah / Jalan Kota Tinggi","P","MBJB"],["C","C43","Persimpangan Persiaran Pelangi Indah / Jalan Gaya","P","MBJB"],["C","C44","Persimpangan Persiaran Pelangi Indah / Jalan Gaya 24","P","MBJB"],["C","C45","Persimpangan Persiaran Pelangi Indah / Jalan Ayu","P","MBJB"],["C","C46","Persimpangan Persiaran Pelangi Indah / Jalan Pesona","P","MBJB"],["C","C47","Persimpangan Jalan Pesona / Jalan Ayu 22","P","MBJB"],["C","C48","Persimpangan Jalan Ayu 17 / Jalan Ayu 22 / Jalan Ayu 16","P","MBJB"],["C","C51","Persimpangan Jalan Puteri / Jalan Badik 14","P","MBJB"],["C","C52","Persimpangan Jalan Puteri / Jalan Badik 30","P","MBJB"],["C","C53","Persimpangan Jalan Puteri / Jalan Beladau 32","P","MBJB"],["C","C54","Persimpangan Jalan Sungai Tiram / Jalan Tembusu (KFC)","P","MBJB"],["C","C55","Persimpangan Jalan Sungai Tiram / Jalan Ledang","P","MBJB"],["C","C57","Persimpangan Jalan Ledang / Jalan Banang 2 / Jalan Seri Panti","P","MBJB"],["C","C58","Persimpangan Jalan Kota Tinggi / Persiaran Bandar Cemerlang","P","MBJB"],["C","C59","Persimpangan Persiaran Bandar Cemerlang / Jalan Bandar Cemerlang 3","P","MBJB"],["C","C60","Persimpangan Persiaran Bandar Cemerlang / Jalan Bandar Cemerlang 2","P","MBJB"],["C","C61","Persimpangan Jalan Tiram 1 / Jalan Kota Tinggi","P","MBJB"],["C","C62","Persimpangan Jalan Sungai Tiram / Jalan Kota Tinggi","P","MBJB"],["C","C64","Persimpangan Jalan Kota Tinggi / Jalan Desa Cemerlang","P","MBJB"],["C","C65","Persimpangan Jalan Cemerlang / Jalan Johar","P","MBJB"],["C","C66","Persimpangan Jalan Cemerlang / Persiaran Cemerlang","P","MBJB"],["C","C68","Persimpangan Jalan Lebuh Cemerlang / Jalan Ehsan Jaya","P","MBJB"],["C","C70","Persimpangan Jalan Ehsan Jaya / Jalan Kemuning","P","MBJB"],["C","C71","Persimpangan Jalan Desa Jaya / Jalan Lembah / Jalan Danau","P","MBJB"],["C","C72","Persimpangan Jalan Desa Jaya / Jalan Danau 32","P","MBJB"],["C","C73","Persimpangan Jalan Ekoperniagaan 1/1 / Taman Perindustrian Setia Bussiness Park 2","P","MBJB"],["C","C74","Persimpangan Jalan Kampung Maju Jaya / Taman Perindustrian Setia Bussiness Park 2","P","MBJB"],["C","C1","LINTASAN PEJALAN KAKI SEK AGAMA TUN HUSSIN ONN JLN BUNGA MAWAR PLENTONG","L","MBJB"],["C","C9","LINTASAN PEJALAN KAKI SEK MEN JOHOR JAYA","L","MBJB"],["C","C18","LINTASAN PEJALAN KAKI SEK AGAMA JOHOR JAYA","L","MBJB"],["C","C19","LINTASAN PEJALAN KAKI HADAPAN SEK. KEB JOHOR JAYA 1","L","MBJB"],["C","C24","LINTASAN PEJALAN KAKI JALAN PERSIARAN MOLEK UTAMA (MASJID INDIA)","L","MBJB"],["C","C32","LINTASAN PEJALAN KAKI JALAN HARMONIUM UTAMA (TADIKA DESA HARMONI)","L","MBJB"],["C","C39","LINTASAN PEJALAN KAKI SEK MEN KEB TAMAN DESA TEBRAU","L","MBJB"],["C","C40","LINTSAN PEJALAN KAKI (FLAT SRI LANANG)","L","MBJB"],["C","C50","LINTASAN PEJALAN KAKI SEK REN PELANGI INDAH","L","MBJB"],["C","C56","LINTASAN PEJALAN KAKI SK FELDA ULU TEBRAU","L","MBJB"],["C","C75","LINTASAN PEJALAN KAKI SEK RENDAH ISLAM HIDAYAH","L","MBJB"],["C","C2","JALAN MASAI LAMA / LAMPU AMBER BLINKER","A","MBJB"],["C","C23","LAMPU AMARAN JALAN PERSIARAN MOLEK UTAMA","A","MBJB"],["C","C33","LAMPU AMARAN JALAN MASAI BARU","A","MBJB"],["C","C49","LAMPU AMARAN (SOLAR) JALAN PESONA","A","MBJB"],["C","C63","LAMPU AMBER BLINKER / JALAN SUNGAI TIRAM","A","MBJB"],["C","C67","LAMPU AMARAN JALAN PERS CEMERLANG (SEK TAMIL DESA CEMERLANG)","A","MBJB"],["C","C69","LAMPU AMBER BLINKER / JALAN EHSAN JAYA / LEBUH CEMERLANG","A","MBJB"],["C","C76","LAMPU AMBER BLINKER / JALAN SEELONG / MAJU JAYA","A","MBJB"],["A","A1","Jalan Selatan 7 / Jalan Impian Emas 8 / Jalan Selatan 10","P","MBIP"],["A","A2","Persiaran Impian Emas / Jalan Selatan 7 / Persisiran Impian Emas","P","MBIP"],["A","A3","Persiaran Impian Emas / Jalan Impian Emas Susur 1","P","MBIP"],["A","A5","Jalan Bukit Impian / Jalan Persiaran Senai Airport City / Jalan Impian Ikonik Utama","P","MBIP"],["A","A7","Persisiran Impian Emas / Persiaran Seri Impian / Jalan Impian Emas 1","P","MBIP"],["A","A8","Persisiran Impian Emas / Jalan Impian Emas 17 / Jalan Impian Emas 66","P","MBIP"],["A","A9","Persiaran Impian Emas / Persisiran Impian Emas (Depan Tapak Semaian)","P","MBIP"],["A","A12","Jalan Gelang Patah-Skudai, J4 / Jalan Tun Teja / Jalan Ronggeng 4","P","MBIP"],["A","A13","Jalan Gelang Patah-Skudai, J4 / Jalan Perwira 16 / Jalan Ronggeng 28","P","MBIP"],["A","A14","Jalan Perwira 16/ Jalan Hang Tuah (Arked MBIP)","P","MBIP"],["A","A15","Jalan Perwira 16/ Jalan Perwira 17/ Jalan Nakhoda 2","P","MBIP"],["A","A16","Jalan Tun Aminah/ Jalan Perwira 16/ Jalan Perwira 18 (Stadium mini TUTA)","P","MBIP"],["A","A17","Jalan Tun Aminah/ Jalan Tun Teja/ Jalan Laksamana","P","MBIP"],["A","A18","Jalan Tun Aminah/ Jalan Tun Fatimah (Plaza Tasek TUTA)","P","MBIP"],["A","A19","Persiaran Impian Emas / Jalan Bukit Impian","P","MBIP"],["A","A019","Jalan Tun Fatimah/ Jalan Pendekar 1/ Jalan Nakhoda 12 (Shenheng)","P","MBIP"],["A","A20","Jalan Tun Fatimah/ Jalan Hulubalang 1/ Jalan Sutera Pulai 2/1","P","MBIP"],["A","A21","Jalan Hulubalang 1/ Pendekar 1/ Jalan Perkasa 1/ Jalan Perkasa 22","P","MBIP"],["A","A28","Persisiran Sutera Danga / Jalan Persisiran Sutera Danga 1 / Jalan Sutera Ros 12/1","P","MBIP"],["B","B1","Jalan Gelang Patah-Skudai, J4 / Jalan Persiaran Jasa 11","P","MBIP"],["B","B10","Jalan Persiaran Jaya/ Jalan Masuk Hutan Bandar MBIP","P","MBIP"],["B","B11","Jalan Persiaran Jaya 1/ Jalan Jaya 1 (Mydin)","P","MBIP"],["B","B12","Jalan Persiaran Jaya 1/ Jalan Jaya 1 (Lotus)","P","MBIP"],["B","B13","Jalan Gelang Patah-Skudai, J4 / Jalan Persiaran Mutiara Mas / Jalan Seri Orkid","P","MBIP"],["B","B14","Jalan Gelang Patah-Skudai, J4 / Persiaran Utama","P","MBIP"],["B","B38","Jalan Gelang Patah-Skudai, J4 / Persiaran Abadi 1 / Persiaran Bestari 1","P","MBIP"],["B","B39","Jalan Gelang Patah-Skudai, J4 / Jalan Dato Yunus Utama","P","MBIP"],["B","B40","Jalan Gelang Patah-Skudai, J4 / Persiaran Bestari 3 / Jalan Bestari 95","P","MBIP"],["B","B45","Jalan Gelang Patah Lima Kedai/ Pintu Masuk A Stadium Ibrahim","P","MBIP"],["D","D1","Jalan Gelang Patah-Skudai, J4 / Jalan Prisma Utama","P","MBIP"],["D","D2","Jalan Gelang Patah-Skudai, J4 / Jalan Sentral Utama","P","MBIP"],["D","D4","Jalan Gelang Patah-Skudai, J4 / Lebuhraya Nusajaya","P","MBIP"],["D","D5","Jalan Gelang Patah-Skudai, J4 / Persiaran Nusa Perintis","P","MBIP"],["D","D7","Jalan Gelang Patah-Skudai, J4 / Jalan Gelang Patah-Ulu Choh, J7 / Terminal Gelang Patah","P","MBIP"],["E","E1","J2 - Lebuh Medini Utara / Lebuh Medini Utama","P","MBIP"],["E","E2","J3 - Lebuh Medini Utara / Persiaran Medini 3","P","MBIP"],["E","E3","J4 - Lebuh Medini Utara / Persiaran Medini Utara 1 / Persiaran Medini Utara 2","P","MBIP"],["E","E4","J5 - Lebuh Medini Utara / Persiaran Medini Utara 2 / Persiaran Medini Utara 3","P","MBIP"],["E","E5","J8 - Lebuh Medini Utama / Jalan Medini Utara 2 / Persiaran Medini Utara 1","P","MBIP"],["E","E6","J9 - Persiaran Medini Utara 1 / Jalan Medini Utara 4","P","MBIP"],["E","E7","J10 - Persiaran Medini 3 / Persiaran Medini Utara 1","P","MBIP"],["E","E8","J11 - Lebuh Medini Utama / Jalan Legoland","P","MBIP"],["E","E9","J12 - Persiaran Medini 3 / Persiaran Medini Utara 3","P","MBIP"],["E","E10","J13 - Persiaran Kota Iskandar / Lebuh Medini Utama","P","MBIP"],["E","E11","J14 - Persiaran Kota Iskandar / Persiaran Medini 3","P","MBIP"],["E","E12","J15 - Jalan Medini Sentral 2 / Jalan Medini Sentral 3 / Persiaran Medini Sentral 1","P","MBIP"],["E","E13","J17 - Persiaran Medini Sentral 1 / Persiaran Medini Sentral 2","P","MBIP"],["E","E14","J18 - Lebuh Medini Utama / Persiaran Medini Sentral 2","P","MBIP"],["E","E15","J19 - Persiaran Medini 3 / Persiaran Medini Sentral 2","P","MBIP"],["E","E16","J22 - Persiaran Medini Sentral 3 / Persiaran Medini Sentral 1","P","MBIP"],["E","E17","J23 - Lebuh Medini Utama / Persiaran Medini Sentral 3","P","MBIP"],["E","E18","J24 - Persiaran Medini 3 / Persiaran Medini Sentral 3","P","MBIP"],["E","E19","J16 - Persiaran Medini 2 / Persiaran Medini Sentral 2","P","MBIP"],["E","E20","J20 - Persiaran Medini 2 / Persiaran Medini Sentral / Persiaran Medini Sentral 5","P","MBIP"],["E","E21","J21 - Persiaran Medini 2 / Persiaran Medini Sentral 3 / Persiaran Medini Sentral 4","P","MBIP"],["E","E22","J25 - Persiaran Medini Sentral 5 / Persiaran Medini Sentral 6","P","MBIP"],["E","E23","J26 - Persiaran Medini Sentral 5 / Persiaran Medini Sentral 4","P","MBIP"],["E","E24","J27 - Persiaran Medini Sentral 4 / Persiaran Medini Sentral 6","P","MBIP"],["E","E25","J28 - Persiaran Medini Sentral 15 / Persiaran Medini Sentral 6","P","MBIP"],["E","E26","J29 - Persiaran Medini 2 / Persiaran Medini 4","P","MBIP"],["E","E27","J30 - Lebuh Medini Utama / Persiaran Medini 4","P","MBIP"],["E","E28","J31 - Persiaran Medini 3 / Persiaran Medini 4","P","MBIP"],["E","E29","J32 - Persiaran Medini 2 / Persiaran Medini Sentral 7 / Persiaran Medini Sentral 6","P","MBIP"],["E","E30","J33 - Lebuh Medini Utama / Persiaran Medini Sentral 7","P","MBIP"],["E","E31","J34 - Persiaran Medini 3 / Persiaran Medini Sentral 7","P","MBIP"],["E","E32","J35 - Persiaran Medini 2 / Persiaran Medini Sentral 5 / Persiaran Medini Sentral 8","P","MBIP"],["E","E33","J36 - Lebuh Medini Utama / Persiaran Medini Sentral 8","P","MBIP"],["E","E34","J37 - Persiaran Medini 2 / Persiaran Medini 5","P","MBIP"],["E","E35","J38 - Lebuh Medini Utama / Persiaran Medini 5","P","MBIP"],["E","E36","J39 - Persiaran Medini 3 / Persiaran Medini 5","P","MBIP"],["E","E37","J50 - Persiaran Medini 3 / Jalan Medini Selatan 7","P","MBIP"],["E","E38","JAA2 - Persiaran Medini 3 / Jalan Medini Selatan 10","P","MBIP"],["E","E39","J41 - Jalan Medini Selatan 2 / Jalan Medini Selatan 6 / Jalan Medini Selatan 3","P","MBIP"],["E","JB5","JB5 - Persiaran Medini Sentral 2 / Jalan Medini Sentral 2/1 / Jalan Medini Sentral 2/2 Jalan","P","MBIP"],["","260T","Taman Scientex Senai (Desa Idaman)","P","MPKu"],["","269T","Taman Pulai Emas","P","MPKu"],["","272T","Taman Putri (Lagenda Putra)","P","MPKu"],["","273T","Jalan Lapangan Terbang (Econsave Senai)","P","MPKu"],["","274T","Jalan Seelong/Taman Senai Baru","P","MPKu"],["","275T","Jalan Lengkongan (Rumah Kelab)","P","MPKu"],["","276T","Taman Putri (Taman Gunung Pulai)","P","MPKu"],["","277T","Jalan Besar Tol Sedenak","P","MPKu"],["","296T","Persiaran Putra (Palm Villa Gate A)","P","MPKu"],["","297T","Jalan Ismail (Pasaraya Titah)","P","MPKu"],["","324T","Jalan Lebuh Putra 1/Jalan Merbuk (Petronas) Bandar Putra","P","MPKu"],["","335T","Taman Makmur","P","MPKu"],["","352T","Jalan Air Hitam (Taman Tropika)","P","MPKu"],["","353T","Persiran SAC","P","MPKu"],["","360T","Persimpangan Jalan Besar/Jalan Scientex, Taman Scientex Kulai","P","MPKu"],["","361T","Jalan Alor Bukit/Persiaran Sri Putri Utama","P","MPKu"],["","PT001K","Jalan Saleng (Masjid Saleng)","P","MPKu"],["","PT002K","Jalan Cermai (Klinik Githa-FT1)","P","MPKu"],["","PT003K","Jalan Sisiran Indahpura (MCD-FT1)","P","MPKu"],["","PT004K","Interchange BP-IP","P","MPKu"],["","PT005K","Jalan Iris (Shell-FT1)","P","MPKu"],["","PT006K","Jalan Rumah Pangsa (FT1)","P","MPKu"],["","PT008K","Jalan Ismail (Cowboy)","P","MPKu"],["","PT009K","Jalan Lengkongan (RTC-FT1)","P","MPKu"],["","PT010K","Taman Wedo","P","MPKu"],["","301T","Interchange Pulai Jaya","P","MPKu"],["","259T","Jalan Kulai Sedenak","P","MPKu"],["","386T","Jalan Jumbo/Jalan Aiport Senai","P","MPKu"],["","351T","Taman Impiana","P","MPKu"],["","356T","Jalan Gemas - Johor Bahru (Jalan Kulai-Kota, MPKu-FT1)","P","MPKu"],["","376T","Kulai Station Bechar","P","MPKu"],["A","A23","PERSIMPANGAN JALAN PASIR PUTIH / JALAN PEKELILING","P","MBPG"],["A","A32","PERSIMPANGAN JALAN PEKELILING/JALAN KELISA","P","MBPG"],["A","A34","PERSIMPANGAN PEKELILING / TAMAN TG. PUTERI RESORT","P","MBPG"],["A","A27","PERSIMPANGAN JALAN PEKELILING / JALAN KAMPUNG PASIR PUTIH","P","MBPG"],["A","A26","PERSIMPANGAN JALAN PEKELILING / JALAN SUASA","P","MBPG"],["A","A6","PERSIMPANGAN JALAN BESAR / JALAN PEKELILING","P","MBPG"],["A","A25","PERSIMPANGAN JALAN PEKELILING / JALAN JOHOR PORT","P","MBPG"],["A","A30","PERSIMPANGAN JALAN PEKELILING / JALAN TEMBAGA 4 ( TITAN )","P","MBPG"],["A","A24","PERSIMPANGAN JALAN PEKELILING / MMHE","P","MBPG"],["A","A5","PERSIMPANGAN JALAN BESAR / JALAN GANGSA","P","MBPG"],["A","A17","PERSIMPANGAN PASIR GUDANG / JALAN BESI","P","MBPG"],["A","A11","PERSIMPANGAN JALAN BANDAR / JALAN EMAS","P","MBPG"],["A","A7","PERSIMPANGAN JALAN MESJID / JALAN PASIR GUDANG","P","MBPG"],["A","A33","PERSIMPANGAN JALAN MESJID/JALAN MAWAR BIRU ( LAMAN XTREM )","P","MBPG"],["A","A8","PERSIMPANGAN JALAN MESJID / JALAN MAWAR","P","MBPG"],["A","A3","PERSIMPANGAN JALAN BESAR / JALAN MESJID","P","MBPG"],["A","A9","PERSIMPANGAN JALAN MESJID / JALAN LITAR / PERSIARAN DAHLIA 1","P","MBPG"],["B","B30","PERSIMPANGAN PERSIARAN DAHLIA / SEMERBAK","P","MBPG"],["B","B16","PERSIMPANGAN PERSIARAN DAHLIA / JALAN DAHLIA 2","P","MBPG"],["B","B17","PERSIMPANGAN JALAN DAHLIA 2 / JALAN DAHLIA 3","P","MBPG"],["B","B13","PERSIMPANGAN JALAN MASAI LAMA / JALAN SURIA 64","P","MBPG"],["B","B18","PERSIMPANGAN JALAN KONG KONG / JALAN DAHLIA 2","P","MBPG"],["B","B20","PERSIMPANGAN JALAN KONG KONG / JALAN PERSIARAN SCIENTEX","P","MBPG"],["B","B21","PERSIMPANGAN JALAN KONG KONG / JALAN CENDANA","P","MBPG"],["B","B25","PERSIMPANGAN PERSIARAN NUSA DAMAI / JALAN DAMAI UTAMA","P","MBPG"],["B","B24","PERSIMPANGAN PERSIARAN SCIENTEX / PERSIARAN NUSA DAMAI","P","MBPG"],["B","B34","PERSIMPANGAN JALAN PERSIARAN SCIENTEX / PERSIARAN SCIENTEX 2","P","MBPG"],["B","B22","PERSIMPANGAN JALAN KONG KONG / PERSIARAN KOTA MASAI","P","MBPG"],["B","B23","PERSIMPANGAN JALAN KONG KONG / JALAN POLITEKNIK","P","MBPG"],["B","B36","PERSIMPANGAN KAMPUNG KOPOK","P","MBPG"],["B","B31","PERSIMPANGAN JALAN ROS / JALAN KONG KONG ( HALAL HUB )","P","MBPG"],["B","B32","PERSIMPANGAN JALAN ANGGERIK / JALAN KONG KONG","P","MBPG"],["A","A12","PERSIMPANGAN JALAN MAWAR BIRU / JALAN BANDAR","P","MBPG"],["","MDT001","Jalan Payamas / Jalan Solok/ Jalan Muar / Jalan Sialang (Balai Polis)","P","MDT"],["","MDT002","Jalan Payamas / Jalan Hospital / Jalan Ong Siong / Jalan Kemajuan (Pos Laju)","P","MDT"],["","MDT003","Jalan Muar / Jalan Naib Long (McDonald)","P","MDT"],["","MDT004","Jalan Payamas / Jalan Cenderawasih (Medan Selera)","P","MDT"],["","MDT005","Plaza Tol Tangkak","P","MDT"],["","MDT006","Jalan Muar - Tangkak (Sungai Mati)","P","MDT"]];
+const $=id=>document.getElementById(id);
+const TYPES={P:'Persimpangan',L:'Lintasan pejalan kaki',A:'Lampu amaran'};
+const SOURCES=['SOUTHMAX','MBJB','MBIP','Aduan awam','PDRM','Pemantauan rutin','TNB','Media sosial'];
+
+/* Option lists. "common" shows first; the rest appear under "Lagi pilihan". */
+const SECS=[
+ {k:'jk',title:'Jenis Kerosakan',head:'JENIS KEROSAKAN',
+  common:['lampu isyarat tidak berfungsi','Blackout','Lampu berkelip (flashing)','Lampu tidak menyala sebahagian','Aspek / LED rosak','Tiang dilanggar kenderaan'],
+  more:['Lampu merah tidak menyala','Lampu kuning tidak menyala','Lampu hijau tidak menyala','Lampu pejalan kaki tidak berfungsi','Lampu isyarat tersangkut pada satu fasa','Masa / timing lampu tidak betul','Lampu isyarat bercanggah (conflict)','Kepala lampu (signal head) senget / jatuh','Tiang senget / tumbang','Kabel putus','Kabel dicuri','Butang pejalan kaki tidak berfungsi','Countdown timer tidak berfungsi','Lampu amaran tidak berkelip','Kabinet controller rosak / dilanggar','Pintu kabinet terbuka / rosak','Lampu dilindungi pokok / dahan','Panel solar / bateri rosak','Litar pintas / bau terbakar','Vandalisme']},
+ {k:'pt',title:'Permerhatian di Tapak',head:'PERMERHATIAN DI TAPAK',
+  common:['Mcb lamp trip','Mcb main trip','Logic tidak berfungsi','Tiada bekalan elektrik dari TNB','Aspek / LED rosak','Lampu berfungsi semasa tiba di tapak'],
+  more:['ELCB / RCCB trip','Fius terbakar','Kad output (lamp switch) rosak','CPU / controller hang','Bekalan elektrik TNB normal','Voltan rendah dari TNB','Kabel outgoing rosak / putus','Kabel incoming rosak','Kabel dicuri','Kabel dimakan tikus / anai-anai','Tiang dilanggar','Signal head senget / rosak','Kabinet controller dilanggar','Air masuk dalam kabinet','Semut / serangga dalam kabinet','Kontaktor rosak','Loop detector / sensor rosak','Butang pejalan kaki rosak','Timer / jam controller tidak tepat','Bateri / panel solar lemah','Earthing tidak sempurna','Lampu dilindungi pokok / dahan','Kerja kontraktor lain berhampiran (kabel terpotong)']},
+ {k:'dg',title:'Diagnostik',head:'DIAGNOSTIK',
+  common:['Checking kabel outgoing','Checking aspek','Checking volt pada incoming supply tnb','Checking mcb / elcb','Checking logic / controller'],
+  more:['Checking kabel incoming','Checking fius','Checking kad output','Checking LED','Checking kontaktor','Checking earthing','Checking insulation kabel (megger test)','Checking timing / fasa','Checking butang pejalan kaki','Checking loop detector','Checking countdown timer','Checking bateri / panel solar','Checking signal head','Checking tiang & asas tiang','Checking kabinet controller']},
+ {k:'py',title:'Penyelesaian',head:'PENYELESAIAN',
+  common:['On semula mcb lamp','On semula mcb main','Reset controller / logic','Call tnb','Tukar aspek / LED','Tukar fius'],
+  more:['Reset ELCB / RCCB','Tukar mcb','Tukar kad output','Tukar kontaktor','Tukar CPU / logic','Tukar kabel','Sambung semula kabel (jointing)','Betulkan kedudukan signal head','Tukar signal head','Tegakkan tiang','Tukar tiang','Laraskan timing / fasa','Tukar butang pejalan kaki','Tukar countdown timer','Tukar bateri / panel solar','Bersihkan kabinet controller','Pemotongan dahan pokok','Pasang kon & papan tanda keselamatan','Set lampu kepada flashing sementara','Lapor kepada PDRM untuk kawalan trafik','Buat pesanan material','Kerja susulan akan dijadualkan']},
+ {k:'cat',title:'Catatan',head:'CATATAN',inline:true,
+  common:['Kerja kerja pantauan dilakukan memastikan persimpangan dalam keadaan baik','Menunggu TNB memulihkan bekalan elektrik','Menunggu material','Kerja susulan akan dilakukan'],
+  more:['Laporan polis telah dibuat','Aduan dirujuk kepada pihak berkuasa tempatan','Kerja melibatkan kos tambahan','Kenderaan yang melanggar tidak dikenal pasti','Maklumat kenderaan pelanggar direkodkan','Kawalan trafik oleh PDRM','Pemantauan berterusan diperlukan']}
+];
+const STATUS=[['ok','Berfungsi dengan baik','berfungsi dengan baik'],['no','Belum berfungsi','belum berfungsi'],['fl','Flashing sementara','berfungsi secara flashing sementara']];
+
+let st=blank();
+let pics=[];/* {file,url} */
+let fam='MBJB',zoneTab='',typeTab='',showMore={};
+
+function blank(){const s={site:null,kod:'',lok:'',dt:todayStr(),src:'SOUTHMAX',srcOther:'',status:'',tnb:'',pol:''};SECS.forEach(x=>s[x.k]=[]);return s;}
+try{const v=JSON.parse(localStorage.getItem('li_draft')||'null');if(v&&typeof v==='object')st=Object.assign(blank(),v);}catch(e){}
+try{const f=localStorage.getItem('li_fam');if(f)fam=f;}catch(e){}
+function persist(){try{localStorage.setItem('li_draft',JSON.stringify(st));}catch(e){}}
+
+function el(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){
+    if(k==='class')e.className=props[k];
+    else if(k==='text')e.textContent=props[k];
+    else if(k.slice(0,2)==='on')e[k]=props[k];
+    else e.setAttribute(k,props[k]);
+  }
+  kids.flat().forEach(c=>{if(c!=null)e.append(c);});
+  return e;
+}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:'';}
+function siteWord(){const t=st.site&&st.site[3];return t==='L'?'Lintasan pejalan kaki':t==='A'?'Lampu amaran':'Persimpangan lampu isyarat';}
+function fixWord(t){return t.replace(/^Kerja kerja pantauan dilakukan memastikan persimpangan/,'Kerja kerja pantauan dilakukan memastikan '+(st.site&&st.site[3]==='L'?'lintasan':st.site&&st.site[3]==='A'?'lampu amaran':'persimpangan'));}
+
+/* ---------- source ---------- */
+function drawSrc(){
+  const list=[...SOURCES,'Lain-lain'];
+  $('srcChips').replaceChildren(...list.map(s=>{
+    const on=s==='Lain-lain'?st.src==='__other':st.src===s;
+    return el('button',{type:'button',class:'chip'+(on?' on':''),text:s,onclick:()=>{st.src=s==='Lain-lain'?'__other':s;drawSrc();update();if(st.src==='__other')$('srcOther').focus();}});
+  }));
+  $('srcOther').hidden=st.src!=='__other';$('srcOther').value=st.srcOther;
+}
+function source(){return st.src==='__other'?st.srcOther.trim():st.src;}
+
+/* ---------- multi-pick sections ---------- */
+function drawSections(){
+  $('sections').replaceChildren(...SECS.filter(s=>!s.inline).map(s=>el('div',{class:'card'},
+    el('h2',{},s.title,el('span',{class:'n',id:'n_'+s.k,hidden:''})),
+    el('div',{'data-sec':s.k}))));
+  SECS.forEach(drawSec);
+}
+function drawSec(s){
+  const host=document.querySelector('[data-sec="'+s.k+'"]');if(!host)return;
+  const arr=st[s.k];
+  const sel=el('ol',{class:'sel'},...arr.map((t,i)=>el('li',{},
+    el('span',{class:'no',text:(i+1+(s.k==='cat'&&st.status?1:0))+'.'}),
+    el('span',{text:s.k==='cat'?fixWord(t):t}),
+    el('button',{type:'button','aria-label':'Buang',text:'×',onclick:()=>{arr.splice(i,1);drawSec(s);update();}}))));
+  const open=!!showMore[s.k];
+  const pool=open?[...s.common,...s.more]:s.common;
+  const chips=el('div',{class:'chips'},
+    ...pool.map(t=>{const on=arr.includes(t);
+      return el('button',{type:'button',class:'chip'+(on?' on':''),text:(on?'✓ ':'+ ')+(s.k==='cat'?fixWord(t):t),
+        onclick:()=>{const i=arr.indexOf(t);if(i>=0)arr.splice(i,1);else arr.push(t);drawSec(s);update();}});}),
+    el('button',{type:'button',class:'chip more',text:open?'− Kurangkan pilihan':'+ Lagi pilihan ('+s.more.length+')',onclick:()=>{showMore[s.k]=!open;drawSec(s);}}));
+  const inp=el('input',{placeholder:'Lain-lain (taip sendiri)',autocomplete:'off'});
+  const add=()=>{const v=inp.value.trim();if(!v)return;if(!arr.includes(v))arr.push(v);inp.value='';drawSec(s);update();};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
+  const other=el('div',{class:'other'},inp,el('button',{type:'button',class:'ghost',text:'Tambah',onclick:add}));
+  host.replaceChildren(arr.length?sel:el('p',{class:'hint',style:'margin:0 0 10px',text:'Tekan pilihan di bawah. Boleh pilih lebih dari satu.'}),chips,other);
+  const n=$('n_'+s.k);if(n){const c=arr.length+(s.k==='cat'?(st.status?1:0)+(st.tnb.trim()?1:0)+(st.pol.trim()?1:0):0);n.hidden=!c;n.textContent=c;}
+}
+function drawStatus(){
+  $('statusBtns').replaceChildren(...STATUS.map((x,i)=>el('button',{type:'button',class:(x[0]==='ok'?'ok':'no')+(st.status===x[0]?' on':'')+(i===2?' full':''),text:x[1],
+    onclick:()=>{st.status=st.status===x[0]?'':x[0];drawStatus();drawSec(SECS[4]);update();}})));
+}
+
+/* ---------- message ---------- */
+function build(){
+  const miss=[];
+  if(!st.kod.trim())miss.push('Kod ID');
+  if(!st.lok.trim())miss.push('Lokasi');
+  if(!st.dt)miss.push('Tarikh');
+  if(!source())miss.push('Sumber');
+  ['jk','pt','py'].forEach(k=>{if(!st[k].length)miss.push(SECS.find(s=>s.k===k).title);});
+  if(!st.status)miss.push('Status (Catatan)');
+  const L=['==== *MAKLUM BALAS LAPORAN INSIDEN*====',
+    '*KOD ID* : '+st.kod.trim(),
+    '*LOKASI* : '+st.lok.trim().replace(/\s*\n\s*/g,' '),
+    '*TARIKH* : '+fmtDate(st.dt),
+    '*SUMBER* : '+source()];
+  SECS.forEach(s=>{
+    let items=st[s.k].slice();
+    if(s.k==='cat'){
+      items=items.map(fixWord);
+      const x=STATUS.find(z=>z[0]===st.status);
+      if(x)items.unshift(siteWord()+' '+x[2]);
+      if(st.tnb.trim())items.push('No. Report TNB : '+st.tnb.trim());
+      if(st.pol.trim())items.push('No. Report Polis : '+st.pol.trim());
+    }
+    L.push('','*'+s.head+'* :');
+    if(!items.length)L.push('-');
+    items.forEach((t,i)=>L.push((i+1)+'. '+t));
+  });
+  return {text:L.join('\n'),miss};
+}
+function update(){
+  const b=build();
+  $('out').value=b.text;
+  const ok=!b.miss.length;
+  $('hint').className='msg'+(ok?'':' bad');
+  $('hint').textContent=(ok?'Lengkap.':'Belum diisi: '+b.miss.join(', '))+(pics.length?'':' Tiada gambar lagi.');
+  $('copy').disabled=!ok;$('share').disabled=!ok;
+  $('wa').setAttribute('aria-disabled',String(!ok));
+  $('wa').href=ok?'https://wa.me/?text='+encodeURIComponent(b.text):'#';
+  $('share').textContent=pics.length?'Hantar laporan + '+pics.length+' gambar ke WhatsApp':'Hantar laporan ke WhatsApp';
+  const sb=$('siteBtn');
+  if(st.kod){sb.className='pick';sb.replaceChildren(el('b',{text:st.kod}),' ',el('span',{style:'color:var(--mute)',text:'(tekan untuk tukar)'}));$('siteFields').hidden=false;}
+  else{sb.className='pick empty';sb.textContent='Tekan untuk pilih Kod ID (Zon A / B / C)';}
+  const n=$('n_cat');const c=st.cat.length+(st.status?1:0)+(st.tnb.trim()?1:0)+(st.pol.trim()?1:0);n.hidden=!c;n.textContent=c;
+  const np=$('n_pic');np.hidden=!pics.length;np.textContent=pics.length;
+  persist();
+}
+
+/* ---------- photos ---------- */
+$('addPic').onclick=()=>$('pics').click();
+$('pics').onchange=()=>{
+  [...$('pics').files].forEach(f=>pics.push({file:f,url:URL.createObjectURL(f)}));
+  $('pics').value='';drawPics();update();
+};
+function drawPics(){
+  $('thumbs').replaceChildren(...pics.map((p,i)=>el('div',{},el('img',{src:p.url,alt:'Gambar '+(i+1)}),
+    el('button',{type:'button','aria-label':'Buang gambar',text:'×',onclick:()=>{URL.revokeObjectURL(p.url);pics.splice(i,1);drawPics();update();}}))));
+}
+
+/* ---------- send ---------- */
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true;}catch(e){
+    const o=$('out');o.removeAttribute('readonly');o.focus();o.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(_){}
+    o.setAttribute('readonly','');return ok;
+  }
+}
+function say(t,cls){$('hint').className='msg '+(cls||'');$('hint').textContent=t;}
+$('copy').onclick=async()=>{
+  const ok=await copyText($('out').value);
+  say(ok?'Disalin. Buka group WhatsApp dan paste.':'Tidak dapat salin. Tekan lama pada mesej di atas, kemudian pilih Copy.',ok?'ok':'bad');
+};
+$('wa').onclick=()=>{if($('wa').getAttribute('aria-disabled')!=='true')copyText($('out').value);};
+$('share').onclick=async()=>{
+  const text=$('out').value;
+  await copyText(text);
+  const files=pics.map(p=>p.file);
+  const data=files.length?{files,text}:{text};
+  const fallback=()=>say(files.length?'Teks sudah disalin. Tekan "Buka WhatsApp" di bawah, pilih group, kemudian lampirkan gambar dari galeri.':'Teks sudah disalin. Tekan "Buka WhatsApp" di bawah dan pilih group.','ok');
+  let can=false;try{can=!!navigator.share&&(!files.length||(navigator.canShare&&navigator.canShare({files})));}catch(e){}
+  if(can){
+    try{await navigator.share(data);
+      say('Pilih group WhatsApp. Jika teks laporan tiada pada gambar, tekan lama dalam chat dan Paste (teks sudah disalin).','ok');
+    }catch(e){if(!e||e.name!=='AbortError')fallback();}
+  }else fallback();
+};
+$('reset').onclick=()=>{
+  if(!confirmReset())return;
+  const keep={src:st.src,srcOther:st.srcOther};
+  st=Object.assign(blank(),keep);pics.forEach(p=>URL.revokeObjectURL(p.url));pics=[];
+  showMore={};drawAll();window.scrollTo({top:0,behavior:'smooth'});
+};
+let armed=0;
+function confirmReset(){
+  if(Date.now()-armed<4000){armed=0;$('reset').textContent='Laporan baru';return true;}
+  armed=Date.now();$('reset').textContent='Tekan sekali lagi untuk kosongkan borang';
+  setTimeout(()=>{if(armed&&Date.now()-armed>=4000){armed=0;$('reset').textContent='Laporan baru';}},4100);
+  return false;
+}
+
+/* ---------- inputs ---------- */
+$('kod').oninput=()=>{st.kod=$('kod').value;update();};
+$('lok').oninput=()=>{st.lok=$('lok').value;update();};
+$('dt').oninput=()=>{st.dt=$('dt').value;update();};
+$('srcOther').oninput=()=>{st.srcOther=$('srcOther').value;update();};
+$('tnbNo').oninput=()=>{st.tnb=$('tnbNo').value;update();};
+$('polNo').oninput=()=>{st.pol=$('polNo').value;update();};
+
+/* ---------- junction picker ---------- */
+$('siteBtn').onclick=()=>{
+  $('modal').hidden=false;$('mSearch').value='';zoneTab='';typeTab='';
+  $('mTitle').textContent='Pilih Kod ID';
+  $('mManual').placeholder='Tiada dalam senarai? Taip Kod ID, cth MBJB (B90)';$('mManualBtn').textContent='Guna';
+  $('mManual').value='';renderModal();setTimeout(()=>$('mSearch').focus(),50);
+};
+function closeModal(){$('modal').hidden=true;}
+$('mDone').onclick=closeModal;
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal();};
+$('mSearch').oninput=renderModal;
+$('mManualBtn').onclick=()=>{const v=$('mManual').value.trim();if(!v)return;st.site=null;st.kod=v;closeModal();drawAll();$('lok').focus();};
+function tabBtn(label,on,fn){return el('button',{type:'button',class:'chip tab'+(on?' on':''),text:label,onclick:fn});}
+function renderModal(){
+  const q=$('mSearch').value.toLowerCase().trim();
+  const fams=[['MBJB','MBJB'],['MBIP','MBIP'],['MPKu','MPKu'],['MBPG','MBPG'],['MDT','MDT'],['all','Semua']];
+  const inFam=SITES.filter(s=>fam==='all'||s[4]===fam);
+  const zones=[...new Set(inFam.map(s=>s[0]).filter(Boolean))].sort();
+  const chips=fams.map(f=>tabBtn(f[1],fam===f[0],()=>{fam=f[0];zoneTab='';typeTab='';try{localStorage.setItem('li_fam',fam);}catch(e){}renderModal();}));
+  if(fam!=='all'&&zones.length>1){chips.push(tabBtn('Semua zon',zoneTab==='',()=>{zoneTab='';renderModal();}));zones.forEach(z=>chips.push(tabBtn('Zon '+z,zoneTab===z,()=>{zoneTab=z;renderModal();})));}
+  if(fam==='MBJB'||fam==='all')[['','Semua jenis'],['P','Persimpangan'],['L','Lintasan'],['A','Lampu amaran']].forEach(x=>chips.push(tabBtn(x[1],typeTab===x[0],()=>{typeTab=x[0];renderModal();})));
+  $('mTabs').replaceChildren(...chips);
+  const rows=SITES.filter(s=>(fam==='all'||s[4]===fam)&&(!zoneTab||s[0]===zoneTab)&&(!typeTab||s[3]===typeTab)&&(!q||(s[1]+' '+s[2]).toLowerCase().includes(q)));
+  const shown=rows.slice(0,150);
+  $('mBody').replaceChildren(...[...shown.map(s=>el('button',{type:'button',class:'item',onclick:()=>{
+        st.site=s;st.kod=s[4]+' ('+s[1]+')';st.lok=s[2];closeModal();drawAll();}},
+      el('span',{},el('span',{class:'id',text:s[1]}),s[2]),el('small',{text:fam==='all'?s[4]:(s[3]==='P'?'':TYPES[s[3]])}))),
+    rows.length>shown.length?el('div',{class:'note',text:'Papar 150 daripada '+rows.length+'. Taip lagi untuk tapis.'}):null,
+    !rows.length?el('div',{class:'note',text:'Tiada padanan. Cuba tab Semua, atau taip Kod ID di bawah.'}):null].filter(Boolean));
+}
+
+function drawAll(){
+  $('kod').value=st.kod;$('lok').value=st.lok;$('dt').value=st.dt;$('tnbNo').value=st.tnb;$('polNo').value=st.pol;
+  drawSrc();drawSections();drawStatus();drawPics();update();
+}
+drawAll();
+</script>
+</body>
+</html>
